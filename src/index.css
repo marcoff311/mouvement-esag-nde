@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/* Palette centralisée, vérifiée sur le logo officiel (bleu et or) */
+:root {
+  --blanc: #ffffff;
+  --bleu: #035dab;
+  --or: #a7862e;
+  --or-texte: #80661f;   /* or assombri : contraste suffisant pour du texte */
+  --brume: #f4f7fb;
+  --nuit: #07345c;
+  --or-clair: #d5b45c;
+}
+@theme inline {
+  --color-blanc: var(--blanc);
+  --color-bleu: var(--bleu);
+  --color-or: var(--or);
+  --color-or-texte: var(--or-texte);
+  --color-brume: var(--brume);
+  --color-nuit: var(--nuit);
+  --color-or-clair: var(--or-clair);
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+}
+
+body { @apply bg-blanc text-nuit font-sans antialiased; overflow-x: clip; }
+h1, h2, h3, h4 { @apply font-display; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
+section[tabindex]:focus { outline: none; }
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+  .h2 { @apply text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.02]; }
+  .btn { @apply relative inline-flex min-h-12 items-center justify-center overflow-hidden rounded-full px-6 py-3 text-center text-sm font-bold tracking-wide transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer disabled:opacity-60 disabled:cursor-wait; }
+  .btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .45) 50%, transparent 70%); transform: translateX(-120%); transition: transform .7s ease; }
+  .btn:hover::after { transform: translateX(120%); }
+  .btn-or { background: linear-gradient(120deg, var(--or-clair), #c3a04a); color: var(--nuit); }
+  .btn-bleu { @apply bg-bleu text-blanc; }
+  .btn-ligne { @apply border-2 border-bleu text-bleu bg-blanc; }
+  .arche { border-radius: 999px 999px 18px 18px; }
+  .champ { @apply w-full rounded-xl border border-nuit/25 bg-blanc px-4 py-3 text-base text-nuit; }
+  .a-venir { @apply rounded-xl border border-dashed border-or/70 bg-blanc/60 px-4 py-3 text-nuit/70; }
+  dialog { margin: auto; border: 0; padding: 0; background: transparent; color: inherit; max-width: none; max-height: none; }
+  dialog::backdrop { background: rgb(7 52 92 / .72); backdrop-filter: blur(6px); }
+}
+
+.halo { background:
+  radial-gradient(40rem 30rem at 85% 10%, rgb(3 93 171 / .13), transparent 70%),
+  radial-gradient(30rem 26rem at 62% 90%, rgb(213 180 92 / .20), transparent 70%),
+  var(--blanc); }
+.degrade-anime { background: linear-gradient(115deg, var(--nuit), var(--bleu) 45%, #0a6fc4 70%, var(--nuit)); background-size: 250% 250%; animation: derive 16s ease-in-out infinite alternate; }
+@keyframes derive { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
