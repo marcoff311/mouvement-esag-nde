@@ -67,38 +67,58 @@ function Login() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [show, setShow] = useState(false)
+  const [caps, setCaps] = useState(false)
 
-  function explain(message: string) {
+  function explain(message: string, email: string, password: string) {
     const m = message.toLowerCase()
-    if (m.includes('invalid login credentials')) return 'E-mail ou mot de passe incorrect.'
+    if (m.includes('invalid login credentials')) {
+      const details = `Adresse essayée : « ${email} » · mot de passe saisi : ${password.length} caractère${password.length > 1 ? 's' : ''}`
+      return `E-mail ou mot de passe incorrect. ${details}. Le mot de passe est maintenant affiché : vérifie-le puis réessaie.`
+    }
     if (m.includes('email not confirmed')) return "Cette adresse e-mail n'est pas encore confirmée."
     if (m.includes('too many') || m.includes('rate limit')) return 'Trop de tentatives. Patiente quelques minutes avant de réessayer.'
     return `Connexion impossible : ${message}`
   }
 
+  function checkCaps(e: React.KeyboardEvent) {
+    setCaps(e.getModifierState?.('CapsLock') ?? false)
+  }
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); setBusy(true); setError('')
     const fd = new FormData(e.currentTarget)
-    const { error } = await supabase!.auth.signInWithPassword({ email: String(fd.get('email')).trim(), password: String(fd.get('password')) })
+    const email = String(fd.get('email')).trim().toLowerCase()
+    const password = String(fd.get('password'))
+    const { error } = await supabase!.auth.signInWithPassword({ email, password })
     setBusy(false)
-    if (error) setError(explain(error.message))
+    if (error) {
+      // Affiche le mot de passe saisi pour repérer une faute de frappe ou un remplissage automatique.
+      setShow(true)
+      setError(explain(error.message, email, password))
+    }
   }
 
   return (
     <form onSubmit={submit} className="mx-auto max-w-sm space-y-4 rounded-3xl bg-blanc p-8">
       <h2 className="text-2xl font-bold">Connexion</h2>
       <label className="block font-semibold">E-mail
-        <input className="champ mt-1" name="email" type="email" required defaultValue="akapomarc33@gmail.com" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+        <input className="champ mt-1" name="email" type="email" required defaultValue="akapomarc33@gmail.com" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+          onFocus={e => e.currentTarget.select()} />
       </label>
       <label className="block font-semibold">Mot de passe
         <span className="relative mt-1 block">
-          <input className="champ pr-24" name="password" type={show ? 'text' : 'password'} required autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+          <input className="champ pr-24" name="password" type={show ? 'text' : 'password'} required autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+            onFocus={e => e.currentTarget.select()} onKeyDown={checkCaps} onKeyUp={checkCaps} />
           <button type="button" aria-pressed={show} onClick={() => setShow(s => !s)} className="absolute inset-y-0 right-2 my-auto h-9 cursor-pointer rounded-full px-3 text-sm font-semibold text-bleu">
             {show ? 'Masquer' : 'Afficher'}
           </button>
         </span>
       </label>
+      {caps && <p role="status" className="text-sm font-semibold text-amber-700">⚠️ La touche Verr. Maj. (Caps Lock) semble activée.</p>}
       <button className="btn btn-bleu w-full" disabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</button>
+      <button type="button" onClick={e => { e.currentTarget.form?.reset(); setShow(false); setError(''); setCaps(false) }} className="w-full cursor-pointer text-sm font-semibold text-bleu underline">
+        Effacer les champs
+      </button>
       <p className="text-sm text-nuit/60">Utilise le compte administrateur du site, pas ton compte Supabase.</p>
       {error && <p role="alert" className="font-semibold text-red-700">{error}</p>}
     </form>
