@@ -5,3 +5,5 @@ preview
 .env.local
 .vercel
 .DS_Store
+.env*
+!.env.example
