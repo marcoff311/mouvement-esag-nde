@@ -23,10 +23,30 @@ Ne jamais mettre la clé `service_role` dans le site.
 
 ## Mettre en ligne (Vercel ou Netlify)
 Commande de construction : `npm run build`. Dossier publié : `dist`.
-Ajouter les trois variables de `.env.example` dans les réglages de l'hébergeur (`VITE_SITE_URL` = adresse finale du site, pour l'aperçu sur les réseaux sociaux).
+Ajouter les variables utiles de `.env.example` dans les réglages de l'hébergeur (`VITE_SITE_URL` = adresse finale du site, pour l'aperçu sur les réseaux sociaux).
 
-## Recevoir les messages du formulaire sur WhatsApp (Twilio)
-Le formulaire appelle la fonction serveur `api/notify-whatsapp.ts`, qui envoie une notification WhatsApp à un numéro fixe via Twilio. Les identifiants restent côté serveur (jamais dans le navigateur).
+## Recevoir les messages du formulaire par e-mail (recommandé)
+Le formulaire appelle la fonction serveur `api/notify-whatsapp.ts`, qui envoie une notification au responsable du site. Les clés restent côté serveur (jamais dans le navigateur). Aucune configuration n'est nécessaire pour que le formulaire fonctionne : sans clé, il garde l'enregistrement Supabase et le bouton « Envoyer sur WhatsApp ».
+
+### Option A — Web3Forms (sans compte, 250 messages/mois)
+1. Ouvrir [web3forms.com](https://web3forms.com/), saisir l'adresse e-mail qui doit recevoir les notifications, puis cliquer sur **Create Access Key**.
+2. Récupérer la clé reçue par e-mail.
+3. Sur Vercel : *Settings > Environment Variables*, ajouter `WEB3FORMS_ACCESS_KEY` = la clé.
+4. Redéployer le site.
+
+### Option B — Resend (compte gratuit, 3 000 messages/mois)
+1. Créer un compte sur [resend.com](https://resend.com/) avec l'adresse qui doit recevoir les notifications.
+2. *API Keys → Create API Key*, puis copier la clé (`re_…`).
+3. Sur Vercel, ajouter :
+   - `RESEND_API_KEY` = la clé
+   - `MAIL_TO` = l'adresse destinataire (plusieurs adresses séparées par des virgules)
+   - `MAIL_FROM` (facultatif) = `MOUVEMENT ESAG-NDE <onboarding@resend.dev>` ; sans domaine vérifié, Resend n'envoie que vers l'adresse du compte.
+4. Redéployer le site.
+
+Le premier fournisseur configuré est utilisé : Resend si `RESEND_API_KEY` + `MAIL_TO` sont présents, sinon Web3Forms si `WEB3FORMS_ACCESS_KEY` est présent.
+
+## Alternative : recevoir les messages sur WhatsApp (Twilio)
+La fonction serveur peut aussi envoyer une notification WhatsApp via Twilio (utilisée seulement si aucun fournisseur e-mail n'est configuré).
 
 1. Créer un compte sur [twilio.com](https://www.twilio.com/) (essai gratuit).
 2. Console Twilio → *Messaging → Try it out → Send a WhatsApp message* : noter le **numéro sandbox** (ex. `+1 415 523 8886`) et le **code `join …`** affiché.
@@ -40,7 +60,7 @@ Le formulaire appelle la fonction serveur `api/notify-whatsapp.ts`, qui envoie u
 
 **Limite du sandbox** : l'autorisation `join …` expire au bout d'environ 72 h ; il faut la renouveler régulièrement. Pour un usage durable, passer à un numéro WhatsApp Business Twilio (ou à l'API officielle Meta).
 
-Sans ces variables, le formulaire continue de fonctionner comme avant (enregistrement Supabase et/ou e-mail + bouton « Envoyer sur WhatsApp »). Pour tester la fonction en local : `npx vercel dev` (le serveur Vite seul n'exécute pas le dossier `api/`). Sur Netlify, transposer la fonction dans `netlify/functions/` et adapter l'appel dans `Contact.tsx`.
+Pour tester la fonction en local : `npx vercel dev` (le serveur Vite seul n'exécute pas le dossier `api/`). Sur Netlify, transposer la fonction dans `netlify/functions/` et adapter l'appel dans `Contact.tsx`.
 
 ## Ajouter les contenus
 | Contenu | Avec Supabase | Sans Supabase |
@@ -54,5 +74,5 @@ Sans ces variables, le formulaire continue de fonctionner comme avant (enregistr
 - La 3D ne s'affiche que sur grand écran avec au moins 4 cœurs de processeur ; elle est coupée si le système demande moins d'animations.
 - Le pied de page affiche un compteur de visites (service public Abacus, sans cookie). Une visite est comptée par session de navigation ; si le service est injoignable, le compteur reste masqué.
 - Le bouton « JE REJOINS LE MOUVEMENT » ouvre le groupe WhatsApp du mouvement (lien modifiable dans Administration > Liens et textes, champ « Lien d'adhésion »).
-- Le formulaire enregistre les messages dans Supabase (visibles dans Administration > Messages) et peut aussi envoyer une notification WhatsApp via Twilio (voir la section dédiée), avec un bouton « Envoyer sur WhatsApp » en secours.
+- Le formulaire enregistre les messages dans Supabase (visibles dans Administration > Messages) et peut envoyer une notification par e-mail (Web3Forms ou Resend, voir la section dédiée), ou sur WhatsApp via Twilio. Un bouton « Envoyer sur WhatsApp » sert de secours.
 - Les aperçus de partage et le référencement sont définis dans `index.html`.
