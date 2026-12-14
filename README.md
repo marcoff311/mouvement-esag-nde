@@ -19,6 +19,8 @@ Le site fonctionne sans Supabase, avec le contenu de `src/data/defaults.ts`.
 6. Copier `.env.example` en `.env` et remplir `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`.
 7. Relancer le site, puis ouvrir `/admin`.
 
+Une fois connecté, l'onglet **Mon compte** permet de changer le mot de passe (l'ancien mot de passe est demandé).
+
 Ne jamais mettre la clé `service_role` dans le site.
 
 ## Mettre en ligne (Vercel ou Netlify)

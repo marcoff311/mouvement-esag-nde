@@ -10,7 +10,7 @@ import { removeFile, upload } from './storage'
 type Row = Record<string, string | number> & { id?: string }
 interface Field { key: string; label: string; type?: 'text' | 'area' | 'number' | 'image' | 'select'; required?: boolean }
 
-const tabs = ['Membres', 'Programme', 'Galerie', 'Liens et textes', 'Messages'] as const
+const tabs = ['Membres', 'Programme', 'Galerie', 'Liens et textes', 'Messages', 'Mon compte'] as const
 
 export default function Admin() {
   const [session, setSession] = useState<Session | null>(null)
@@ -47,6 +47,7 @@ export default function Admin() {
         fields={[{ key: 'url', label: 'Photo', type: 'image', required: true }, { key: 'caption', label: 'Légende' }, { key: 'position', label: 'Ordre', type: 'number' }]} />}
       {tab === 'Liens et textes' && <SettingsForm />}
       {tab === 'Messages' && <Messages />}
+      {tab === 'Mon compte' && <Account email={session.user.email ?? ''} />}
     </Shell>
   )
 }
@@ -79,6 +80,55 @@ function Login() {
       <label className="block font-semibold">Mot de passe<input className="champ mt-1" name="password" type="password" required autoComplete="current-password" /></label>
       <button className="btn btn-bleu w-full" disabled={busy}>Se connecter</button>
       <p role="alert" className="font-semibold text-red-700">{error}</p>
+    </form>
+  )
+}
+
+function Account({ email }: { email: string }) {
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const fd = new FormData(form)
+    const current = String(fd.get('current'))
+    const next = String(fd.get('next'))
+    const confirm = String(fd.get('confirm'))
+    setMessage(null)
+    if (next.length < 10) return setMessage({ ok: false, text: 'Le nouveau mot de passe doit contenir au moins 10 caractères.' })
+    if (next !== confirm) return setMessage({ ok: false, text: 'Les deux nouveaux mots de passe ne correspondent pas.' })
+    if (next === current) return setMessage({ ok: false, text: "Le nouveau mot de passe doit être différent de l'actuel." })
+
+    setBusy(true)
+    // Vérifie d'abord l'ancien mot de passe avant d'autoriser la modification.
+    const { error: authError } = await supabase!.auth.signInWithPassword({ email, password: current })
+    if (authError) {
+      setBusy(false)
+      return setMessage({ ok: false, text: 'Mot de passe actuel incorrect.' })
+    }
+    const { error } = await supabase!.auth.updateUser({ password: next })
+    setBusy(false)
+    if (error) return setMessage({ ok: false, text: `Modification impossible : ${error.message}` })
+    form.reset()
+    setMessage({ ok: true, text: 'Mot de passe modifié. Il sera demandé à la prochaine connexion.' })
+  }
+
+  return (
+    <form onSubmit={submit} className="max-w-xl space-y-4 rounded-3xl bg-blanc p-6">
+      <p className="text-nuit/70">Compte connecté : <strong>{email}</strong></p>
+      <label className="block font-semibold">Mot de passe actuel
+        <input className="champ mt-1" name="current" type="password" required autoComplete="current-password" />
+      </label>
+      <label className="block font-semibold">Nouveau mot de passe
+        <input className="champ mt-1" name="next" type="password" required minLength={10} autoComplete="new-password" />
+      </label>
+      <label className="block font-semibold">Confirmer le nouveau mot de passe
+        <input className="champ mt-1" name="confirm" type="password" required minLength={10} autoComplete="new-password" />
+      </label>
+      <p className="text-sm text-nuit/60">Au moins 10 caractères. Choisis une phrase facile à retenir et unique.</p>
+      <button className="btn btn-bleu" disabled={busy}>{busy ? 'Modification…' : 'Changer le mot de passe'}</button>
+      {message && <p role="status" className={`font-semibold ${message.ok ? 'text-bleu' : 'text-red-700'}`}>{message.text}</p>}
     </form>
   )
 }
