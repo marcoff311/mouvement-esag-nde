@@ -32,7 +32,7 @@ export default function Admin() {
   if (!supabase) return <Shell><h2 className="text-2xl font-bold">Administration non configurée</h2><p className="mt-3">Créez un projet Supabase, exécutez <code>supabase/schema.sql</code>, puis renseignez <code>VITE_SUPABASE_URL</code> et <code>VITE_SUPABASE_ANON_KEY</code>. La marche à suivre est dans le fichier README.</p></Shell>
   if (!session) return <Shell><Login /></Shell>
   if (allowed === null) return <Shell><p>Vérification des droits…</p></Shell>
-  if (!allowed) return <Shell><p>Ce compte n'est pas autorisé à gérer le site.</p><button className="btn btn-bleu mt-6" onClick={() => supabase!.auth.signOut()}>Se déconnecter</button></Shell>
+  if (!allowed) return <Shell><p>Le compte <strong>{session.user.email}</strong> n'est pas autorisé à gérer le site.</p><button className="btn btn-bleu mt-6" onClick={() => supabase!.auth.signOut()}>Se déconnecter et essayer un autre compte</button></Shell>
 
   return (
     <Shell action={<button className="btn btn-ligne" onClick={() => supabase!.auth.signOut()}>Se déconnecter</button>}>
@@ -66,20 +66,41 @@ function Shell({ children, action }: { children: ReactNode; action?: ReactNode }
 function Login() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [show, setShow] = useState(false)
+
+  function explain(message: string) {
+    const m = message.toLowerCase()
+    if (m.includes('invalid login credentials')) return 'E-mail ou mot de passe incorrect.'
+    if (m.includes('email not confirmed')) return "Cette adresse e-mail n'est pas encore confirmée."
+    if (m.includes('too many') || m.includes('rate limit')) return 'Trop de tentatives. Patiente quelques minutes avant de réessayer.'
+    return `Connexion impossible : ${message}`
+  }
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); setBusy(true); setError('')
     const fd = new FormData(e.currentTarget)
-    const { error } = await supabase!.auth.signInWithPassword({ email: String(fd.get('email')), password: String(fd.get('password')) })
+    const { error } = await supabase!.auth.signInWithPassword({ email: String(fd.get('email')).trim(), password: String(fd.get('password')) })
     setBusy(false)
-    if (error) setError('Connexion impossible. Vérifiez l’e-mail et le mot de passe.')
+    if (error) setError(explain(error.message))
   }
+
   return (
     <form onSubmit={submit} className="mx-auto max-w-sm space-y-4 rounded-3xl bg-blanc p-8">
       <h2 className="text-2xl font-bold">Connexion</h2>
-      <label className="block font-semibold">E-mail<input className="champ mt-1" name="email" type="email" required autoComplete="username" /></label>
-      <label className="block font-semibold">Mot de passe<input className="champ mt-1" name="password" type="password" required autoComplete="current-password" /></label>
-      <button className="btn btn-bleu w-full" disabled={busy}>Se connecter</button>
-      <p role="alert" className="font-semibold text-red-700">{error}</p>
+      <label className="block font-semibold">E-mail
+        <input className="champ mt-1" name="email" type="email" required defaultValue="akapomarc33@gmail.com" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+      </label>
+      <label className="block font-semibold">Mot de passe
+        <span className="relative mt-1 block">
+          <input className="champ pr-24" name="password" type={show ? 'text' : 'password'} required autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+          <button type="button" aria-pressed={show} onClick={() => setShow(s => !s)} className="absolute inset-y-0 right-2 my-auto h-9 cursor-pointer rounded-full px-3 text-sm font-semibold text-bleu">
+            {show ? 'Masquer' : 'Afficher'}
+          </button>
+        </span>
+      </label>
+      <button className="btn btn-bleu w-full" disabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</button>
+      <p className="text-sm text-nuit/60">Utilise le compte administrateur du site, pas ton compte Supabase.</p>
+      {error && <p role="alert" className="font-semibold text-red-700">{error}</p>}
     </form>
   )
 }
