@@ -18,18 +18,20 @@ const web3formsKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY as string | undef
 async function notify(data: ContactData): Promise<boolean> {
   if (web3formsKey) {
     try {
+      // Form-urlencoded = requête simple (pas de préflight CORS), acceptée côté navigateur.
+      const payload = new URLSearchParams({
+        access_key: web3formsKey,
+        subject: 'Nouveau message — MOUVEMENT ESAG-NDE',
+        from_name: 'Site MOUVEMENT ESAG-NDE',
+        name: data.name,
+        email: data.email,
+        message: data.message,
+        botcheck: '',
+      })
       const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: web3formsKey,
-          subject: 'Nouveau message — MOUVEMENT ESAG-NDE',
-          from_name: 'Site MOUVEMENT ESAG-NDE',
-          name: data.name,
-          email: data.email,
-          message: data.message,
-          botcheck: '',
-        }),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+        body: payload.toString(),
       })
       const result = await response.json().catch(() => null) as { success?: boolean } | null
       return response.ok && result?.success === true
