@@ -8,3 +8,4 @@ preview
 .env*
 !.env.example
 supabase/.temp
+*.local
