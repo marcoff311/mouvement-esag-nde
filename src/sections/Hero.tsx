@@ -12,10 +12,10 @@ class Quiet extends Component<{ children: ReactNode }, { failed: boolean }> {
   static getDerivedStateFromError() { return { failed: true } }
   render() { return this.state.failed ? null : this.props.children }
 }
-/** La 3D est réservée aux grands écrans capables, sans demande de réduction des animations. */
+/** La 3D s'affiche sur les écrans capables (mobiles compris), sauf réduction des animations. */
 const can3D = () => {
-  if (!window.matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches) return false
-  if ((navigator.hardwareConcurrency ?? 4) < 4) return false
+  if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return false
+  if ((navigator.hardwareConcurrency ?? 4) < 2) return false
   try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false }
 }
 
@@ -24,6 +24,7 @@ export function Hero() {
   const root = useRef<HTMLElement>(null)
   const reduced = useReducedMotion()
   const [three] = useState(can3D)
+  const [compact] = useState(() => window.matchMedia('(max-width: 1023px)').matches)
   const [visible, setVisible] = useState(true)
 
   useEffect(() => {
@@ -49,7 +50,7 @@ export function Hero() {
 
   return (
     <section id="accueil" tabIndex={-1} ref={root} className="halo relative overflow-hidden pt-24 pb-16 lg:min-h-screen lg:pt-28">
-      {three && <div className="absolute inset-0" aria-hidden="true"><Quiet><Suspense fallback={null}><Scene3D visible={visible} /></Suspense></Quiet></div>}
+      {three && <div className="absolute inset-x-0 top-0 h-[65vh] lg:inset-0 lg:h-auto" aria-hidden="true"><Quiet><Suspense fallback={null}><Scene3D visible={visible} compact={compact} /></Suspense></Quiet></div>}
       <div className="wrap relative grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
         <div>
           <motion.div initial={reduced ? false : { opacity: 0, scale: .7 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .9 }} className="mb-6 w-fit"><Logo className="h-44" /></motion.div>
