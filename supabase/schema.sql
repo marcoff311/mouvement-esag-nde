@@ -87,14 +87,21 @@ insert into public.settings (id, data) values (1, $json${
   "commitment": "Nous nous engageons à faire de chaque préoccupation estudiantine une voix à entendre et de chaque proposition constructive une opportunité d'amélioration. À travers MAGNA LUX, nous voulons promouvoir une dynamique fondée sur la proximité, la transparence, l'action collective et la recherche permanente du bien-être estudiantin.",
   "logo_url": "", "join_url": "https://chat.whatsapp.com/JyCOjo8YJ9p5x02ZFrylzz?s=qt&p=i&iam=2", "whatsapp": "+22870310870", "instagram": "", "facebook": "", "tiktok": "", "email": ""
 }$json$::jsonb);
-insert into public.members (slug, name, role, level, program, position, photo_url) values
-  ('seddo-bright', 'SEDDO K. Bright', 'Délégué Général', '3ème année', 'Gestion Commerciale et Marketing', 1, '/membres/seddo-bright.webp'),
-  ('akakpo-paul-marc', 'AKAKPO Paul-Marc', 'Secrétaire Général', '3ème année', 'Développement d''Applications', 2, '/membres/akakpo-paul-marc.webp'),
-  ('gemegah-herman', 'GEMEGAH Herman', 'Trésorier Général', '2ème année', 'DECOGEF', 3, '/membres/gemegah-herman.webp'),
-  ('paniah-laure-blandine', 'PANIAH Laure-Blandine', 'Trésorier Général Adjoint', '1ère année', 'Commerce International - MBS', 4, '/membres/paniah-laure-blandine.webp'),
-  ('folly-notsron-romain', 'FOLLY-NOTSRON Romain', 'Responsable Communication', '3ème année', 'Finance Banque-Assurance', 5, '/membres/folly-notsron-romain.webp'),
-  ('adaglo-modesta', 'ADAGLO Adjovi A. Modesta', 'Responsable Activités Culturelles et Sportives', '2ème année', 'Organisation et Gestion des Ressources Humaines', 6, '/membres/adaglo-modesta.webp'),
-  ('bob-akitani-mariette', 'BOB AKITANI Mariette', 'Responsable Activités Pastorales', '2ème année', 'Gestion Commerciale et Marketing', 7, '/membres/bob-akitani-mariette.webp');
+insert into public.members (slug, name, role, level, program, position, photo_url, bio) values
+  ('seddo-bright', 'SEDDO K. Bright', 'Délégué Général', '3ème année', 'Gestion Commerciale et Marketing', 1, '/membres/seddo-bright.webp',
+   'Je suis étudiant en 3ème année, filière Gestion Commerciale et Marketing, et je me présente au poste de Délégué Général. Je souhaite porter la voix des étudiants et veiller à ce que chaque préoccupation soit écoutée et suivie.'),
+  ('akakpo-paul-marc', 'AKAKPO Paul-Marc', 'Secrétaire Général', '3ème année', 'Développement d''Applications', 2, '/membres/akakpo-paul-marc.webp',
+   'Je suis étudiant en 3ème année, filière Développement d''Applications, et je me présente au poste de Secrétaire Général. Je souhaite assurer une organisation rigoureuse et une communication claire au sein du mouvement.'),
+  ('gemegah-herman', 'GEMEGAH Herman', 'Trésorier Général', '2ème année', 'DECOGEF', 3, '/membres/gemegah-herman.webp',
+   'Je suis étudiant en 2ème année, filière DECOGEF, et je me présente au poste de Trésorier Général. Je souhaite garantir une gestion transparente et rigoureuse des ressources du mouvement.'),
+  ('paniah-laure-blandine', 'PANIAH Laure-Blandine', 'Trésorier Général Adjoint', '1ère année', 'Commerce International - MBS', 4, '/membres/paniah-laure-blandine.webp',
+   'Je suis étudiante en 1ère année, filière Commerce International - MBS, et je me présente au poste de Trésorier Général Adjoint. Je souhaite seconder le Trésorier Général et contribuer à la bonne tenue des comptes du mouvement.'),
+  ('folly-notsron-romain', 'FOLLY-NOTSRON Romain', 'Responsable Communication', '3ème année', 'Finance Banque-Assurance', 5, '/membres/folly-notsron-romain.webp',
+   'Je suis étudiant en 3ème année, filière Finance Banque-Assurance, et je me présente au poste de Responsable Communication. Je souhaite faire circuler l''information de façon claire, régulière et accessible à tous les étudiants.'),
+  ('adaglo-modesta', 'ADAGLO Adjovi A. Modesta', 'Responsable Activités Culturelles et Sportives', '2ème année', 'Organisation et Gestion des Ressources Humaines', 6, '/membres/adaglo-modesta.webp',
+   'Je suis étudiante en 2ème année, filière Organisation et Gestion des Ressources Humaines, et je me présente au poste de Responsable Activités Culturelles et Sportives. Je souhaite dynamiser la vie du campus à travers des activités culturelles et sportives fédératrices.'),
+  ('bob-akitani-mariette', 'BOB AKITANI Mariette', 'Responsable Activités Pastorales', '2ème année', 'Gestion Commerciale et Marketing', 7, '/membres/bob-akitani-mariette.webp',
+   'Je suis étudiante en 2ème année, filière Gestion Commerciale et Marketing, et je me présente au poste de Responsable Activités Pastorales. Je souhaite favoriser le bien-être spirituel des étudiants dans un esprit d''écoute et de fraternité.');
 insert into public.proposals (id, category, title, description, position) values
   ('eb06a2c1-27bd-509c-a216-b977dbe81abb', 'vie', 'Ateliers de renforcement des compétences', $txt$Organiser des ateliers pratiques de renforcement des compétences portant notamment sur la prise de parole en public, l'entrepreneuriat, la gestion de projets, la rédaction de CV et la préparation aux entretiens d'embauche.$txt$, 1),
   ('cbf71abe-0ec3-5eca-8137-9c0572f7c373', 'vie', 'Amélioration du cadre de vie', $txt$Contribuer à l'amélioration du cadre de vie estudiantin à travers des propositions d'aménagement d'espaces de détente et/ou d'une salle de gym.$txt$, 2),

@@ -5,21 +5,32 @@
  */
 import type { Content, Member, Proposal } from './types'
 
-const m = (position: number, slug: string, name: string, role: string, level: string, program: string): Member =>
-  ({ id: slug, slug, position, name, role, level, program, bio: '', photo_url: `/membres/${slug}.webp` })
+/** Présentation type, identique pour chaque candidat, complétée par une phrase liée au poste. */
+const presentation = (level: string, program: string, role: string, commitment: string, feminine = false) =>
+  `Je suis ${feminine ? 'étudiante' : 'étudiant'} en ${level}, filière ${program}, et je me présente au poste de ${role}. ${commitment}`
+
+const m = (position: number, slug: string, name: string, role: string, level: string, program: string, commitment: string, feminine = false): Member =>
+  ({ id: slug, slug, position, name, role, level, program, bio: presentation(level, program, role, commitment, feminine), photo_url: `/membres/${slug}.webp` })
 
 const p = (position: number, category: Proposal['category'], id: string, title: string, description: string): Proposal =>
   ({ id, category, title, description, position })
 
 export const defaults: Content = {
   members: [
-    m(1, 'seddo-bright', 'SEDDO K. Bright', 'Délégué Général', '3ème année', 'Gestion Commerciale et Marketing'),
-    m(2, 'akakpo-paul-marc', 'AKAKPO Paul-Marc', 'Secrétaire Général', '3ème année', "Développement d'Applications"),
-    m(3, 'gemegah-herman', 'GEMEGAH Herman', 'Trésorier Général', '2ème année', 'DECOGEF'),
-    m(4, 'paniah-laure-blandine', 'PANIAH Laure-Blandine', 'Trésorier Général Adjoint', '1ère année', 'Commerce International - MBS'),
-    m(5, 'folly-notsron-romain', 'FOLLY-NOTSRON Romain', 'Responsable Communication', '3ème année', 'Finance Banque-Assurance'),
-    m(6, 'adaglo-modesta', 'ADAGLO Adjovi A. Modesta', 'Responsable Activités Culturelles et Sportives', '2ème année', 'Organisation et Gestion des Ressources Humaines'),
-    m(7, 'bob-akitani-mariette', 'BOB AKITANI Mariette', 'Responsable Activités Pastorales', '2ème année', 'Gestion Commerciale et Marketing'),
+    m(1, 'seddo-bright', 'SEDDO K. Bright', 'Délégué Général', '3ème année', 'Gestion Commerciale et Marketing',
+      "Je souhaite porter la voix des étudiants et veiller à ce que chaque préoccupation soit écoutée et suivie."),
+    m(2, 'akakpo-paul-marc', 'AKAKPO Paul-Marc', 'Secrétaire Général', '3ème année', "Développement d'Applications",
+      "Je souhaite assurer une organisation rigoureuse et une communication claire au sein du mouvement."),
+    m(3, 'gemegah-herman', 'GEMEGAH Herman', 'Trésorier Général', '2ème année', 'DECOGEF',
+      "Je souhaite garantir une gestion transparente et rigoureuse des ressources du mouvement."),
+    m(4, 'paniah-laure-blandine', 'PANIAH Laure-Blandine', 'Trésorier Général Adjoint', '1ère année', 'Commerce International - MBS',
+      "Je souhaite seconder le Trésorier Général et contribuer à la bonne tenue des comptes du mouvement.", true),
+    m(5, 'folly-notsron-romain', 'FOLLY-NOTSRON Romain', 'Responsable Communication', '3ème année', 'Finance Banque-Assurance',
+      "Je souhaite faire circuler l'information de façon claire, régulière et accessible à tous les étudiants."),
+    m(6, 'adaglo-modesta', 'ADAGLO Adjovi A. Modesta', 'Responsable Activités Culturelles et Sportives', '2ème année', 'Organisation et Gestion des Ressources Humaines',
+      "Je souhaite dynamiser la vie du campus à travers des activités culturelles et sportives fédératrices.", true),
+    m(7, 'bob-akitani-mariette', 'BOB AKITANI Mariette', 'Responsable Activités Pastorales', '2ème année', 'Gestion Commerciale et Marketing',
+      "Je souhaite favoriser le bien-être spirituel des étudiants dans un esprit d'écoute et de fraternité.", true),
   ],
   proposals: [
     p(1, 'vie', 'vie-ateliers', 'Ateliers de renforcement des compétences',
