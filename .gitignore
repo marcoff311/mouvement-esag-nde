@@ -7,3 +7,4 @@ preview
 .DS_Store
 .env*
 !.env.example
+supabase/.temp
