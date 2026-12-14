@@ -4,9 +4,11 @@
  *
  * Fournisseurs pris en charge, par ordre de priorité :
  *  1. Resend (e-mail)    : RESEND_API_KEY + MAIL_TO (+ MAIL_FROM facultatif)
- *  2. Web3Forms (e-mail) : WEB3FORMS_ACCESS_KEY (l'adresse liée à la clé reçoit le message)
- *  3. Twilio (WhatsApp)  : TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN + TWILIO_WHATSAPP_FROM
+ *  2. Twilio (WhatsApp)  : TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN + TWILIO_WHATSAPP_FROM
  *                          (+ WHATSAPP_TO facultatif)
+ *
+ * Web3Forms est appelé directement depuis le navigateur (voir src/sections/Contact.tsx),
+ * car son offre gratuite n'autorise pas les appels serveur.
  */
 
 type Body = { name?: unknown; email?: unknown; message?: unknown; site?: unknown }
@@ -46,7 +48,7 @@ const clean = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 const whatsappAddress = (v: string) => (v.startsWith('whatsapp:') ? v : `whatsapp:${v}`)
 const escapeHtml = (v: string) => v.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] ?? c))
 
-async function sendEmail(text: string, html: string, replyTo: string, name: string): Promise<SendResult> {
+async function sendEmail(text: string, html: string, replyTo: string): Promise<SendResult> {
   const resendKey = process.env.RESEND_API_KEY
   const recipients = (process.env.MAIL_TO ?? '').split(',').map(v => v.trim()).filter(Boolean)
 
@@ -66,34 +68,6 @@ async function sendEmail(text: string, html: string, replyTo: string, name: stri
       return 'sent'
     } catch (error) {
       console.error('Envoi e-mail (Resend) impossible', error)
-      return 'failed'
-    }
-  }
-
-  const web3formsKey = process.env.WEB3FORMS_ACCESS_KEY
-  if (web3formsKey) {
-    try {
-      const response = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: web3formsKey,
-          subject: SUBJECT,
-          from_name: 'Site MOUVEMENT ESAG-NDE',
-          name,
-          email: replyTo,
-          message: text,
-          botcheck: '',
-        }),
-      })
-      const result = await response.json().catch(() => null) as { success?: boolean; message?: string } | null
-      if (!response.ok || result?.success !== true) {
-        console.error('Web3Forms a refusé le message', response.status, result?.message ?? '')
-        return 'failed'
-      }
-      return 'sent'
-    } catch (error) {
-      console.error('Envoi e-mail (Web3Forms) impossible', error)
       return 'failed'
     }
   }
@@ -170,7 +144,7 @@ export default async function handler(req: Req, res: Res) {
   ].join('\n')
   const html = `<h2>${SUBJECT}</h2><p><strong>Nom :</strong> ${escapeHtml(name)}<br><strong>E-mail :</strong> ${escapeHtml(email)}</p><p>${escapeHtml(excerpt).replace(/\n/g, '<br>')}</p>`
 
-  const emailed = await sendEmail(text, html, email, name)
+  const emailed = await sendEmail(text, html, email)
   if (emailed === 'sent') return res.status(200).json({ ok: true })
   if (emailed === 'failed') return res.status(502).json({ ok: false, error: "La notification a échoué." })
 

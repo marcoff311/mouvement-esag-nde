@@ -11,6 +11,47 @@ export function useSocials() {
   ] as const
 }
 
+// Web3Forms (gratuit) s'utilise côté navigateur ; la clé est publique par conception.
+const web3formsKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY as string | undefined
+
+/** Envoie la notification : Web3Forms dans le navigateur, sinon fonction serveur (Resend/Twilio). */
+async function notify(data: ContactData): Promise<boolean> {
+  if (web3formsKey) {
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: web3formsKey,
+          subject: 'Nouveau message — MOUVEMENT ESAG-NDE',
+          from_name: 'Site MOUVEMENT ESAG-NDE',
+          name: data.name,
+          email: data.email,
+          message: data.message,
+          botcheck: '',
+        }),
+      })
+      const result = await response.json().catch(() => null) as { success?: boolean } | null
+      return response.ok && result?.success === true
+    } catch {
+      return false
+    }
+  }
+
+  try {
+    const response = await fetch('/api/notify-whatsapp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...data, site: '' }),
+    })
+    if (!response.ok) return false
+    const result = await response.json().catch(() => null) as { ok?: boolean } | null
+    return result?.ok === true
+  } catch {
+    return false
+  }
+}
+
 export function Contact() {
   const socials = useSocials()
   const { email, whatsapp } = useContent().settings
@@ -51,18 +92,8 @@ export function Contact() {
     let saved = false
     let notified = false
     try {
-      // Notification WhatsApp via la fonction serveur (la clé reste côté serveur).
-      const notification = fetch('/api/notify-whatsapp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, site: '' }),
-      })
-        .then(async r => {
-          if (!r.ok) return false
-          const result = await r.json().catch(() => null) as { ok?: boolean } | null
-          return result?.ok === true
-        })
-        .catch(() => false)
+      // Notification : Web3Forms côté navigateur ou fonction serveur (Resend/Twilio).
+      const notification = notify(data)
 
       if (supabase) {
         try {

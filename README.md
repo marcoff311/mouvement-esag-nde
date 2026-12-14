@@ -29,12 +29,13 @@ Ajouter les variables utiles de `.env.example` dans les réglages de l'hébergeu
 Le formulaire appelle la fonction serveur `api/notify-whatsapp.ts`, qui envoie une notification au responsable du site. Les clés restent côté serveur (jamais dans le navigateur). Aucune configuration n'est nécessaire pour que le formulaire fonctionne : sans clé, il garde l'enregistrement Supabase et le bouton « Envoyer sur WhatsApp ».
 
 ### Option A — Web3Forms (sans compte, 250 messages/mois)
+Web3Forms est appelé **depuis le navigateur** (son offre gratuite n'autorise pas les appels serveur). La clé est donc publique par conception ; elle peut être limitée à ton domaine dans les réglages Web3Forms.
 1. Ouvrir [web3forms.com](https://web3forms.com/), saisir l'adresse e-mail qui doit recevoir les notifications, puis cliquer sur **Create Access Key**.
 2. Récupérer la clé reçue par e-mail.
-3. Sur Vercel : *Settings > Environment Variables*, ajouter `WEB3FORMS_ACCESS_KEY` = la clé.
-4. Redéployer le site.
+3. Sur Vercel : *Settings > Environment Variables*, ajouter `VITE_WEB3FORMS_ACCESS_KEY` = la clé (environnements **Production** et **Preview**).
+4. Redéployer le site (la clé est intégrée au build).
 
-### Option B — Resend (compte gratuit, 3 000 messages/mois)
+### Option B — Resend (compte gratuit, 3 000 messages/mois) — appel serveur
 1. Créer un compte sur [resend.com](https://resend.com/) avec l'adresse qui doit recevoir les notifications.
 2. *API Keys → Create API Key*, puis copier la clé (`re_…`).
 3. Sur Vercel, ajouter :
@@ -43,7 +44,7 @@ Le formulaire appelle la fonction serveur `api/notify-whatsapp.ts`, qui envoie u
    - `MAIL_FROM` (facultatif) = `MOUVEMENT ESAG-NDE <onboarding@resend.dev>` ; sans domaine vérifié, Resend n'envoie que vers l'adresse du compte.
 4. Redéployer le site.
 
-Le premier fournisseur configuré est utilisé : Resend si `RESEND_API_KEY` + `MAIL_TO` sont présents, sinon Web3Forms si `WEB3FORMS_ACCESS_KEY` est présent.
+Priorité : Web3Forms si `VITE_WEB3FORMS_ACCESS_KEY` est présent (navigateur), sinon Resend côté serveur si `RESEND_API_KEY` + `MAIL_TO` sont présents, sinon Twilio.
 
 ## Alternative : recevoir les messages sur WhatsApp (Twilio)
 La fonction serveur peut aussi envoyer une notification WhatsApp via Twilio (utilisée seulement si aucun fournisseur e-mail n'est configuré).
